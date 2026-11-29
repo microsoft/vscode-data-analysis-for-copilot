@@ -37,12 +37,11 @@ TypeScript errors and warnings will be displayed in the `Problems` window of Vis
 
 #### Building Pyodide Scripts
 
-Local builds download the `comm` and `seaborn` wheels directly. Azure Pipelines
-instead stages the wheels from the authenticated `Monaco/vscode` feed and sets
-`PYODIDE_WHEEL_DIR` for install and packaging. When updating either wheel, update
-its download URL in [build/download.ts](build/download.ts) and its version and
-SHA-256 in [build/pyodide-wheels.txt](build/pyodide-wheels.txt). Also update the
-filename where the kernel loads the wheel:
+Local and CI builds use the two unmodified Python wheels in [build/wheels](build/wheels);
+neither needs a Python feed credential. To update a wheel, replace it with the
+upstream distribution, including its license, and verify its SHA-256 against the
+digest published on PyPI. Update the filename and digest in
+[build/download.ts](build/download.ts) and the filename where the kernel loads it:
 
 - **seaborn:** Update the wheel filename in [src/tools.ts](src/tools.ts).
 - **comm:** Update `commWheelUrl` in [src/node/index.ts on the `pyodide` branch](https://github.com/microsoft/vscode-data-analysis-for-copilot/blob/pyodide/src/node/index.ts).
