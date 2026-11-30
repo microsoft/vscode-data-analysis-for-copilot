@@ -37,4 +37,13 @@ TypeScript errors and warnings will be displayed in the `Problems` window of Vis
 
 #### Building Pyodide Scripts
 
-See details in the `README.md` of the `pyodide` branch.
+Local and CI builds use the two unmodified Python wheels in [build/wheels](build/wheels);
+neither needs a Python feed credential. To update a wheel, replace it with the
+upstream distribution, including its license, and verify its SHA-256 against the
+digest published on PyPI. Update the filename and digest in
+[build/download.ts](build/download.ts) and the filename where the kernel loads it:
+
+- **seaborn:** Update the wheel filename in [src/tools.ts](src/tools.ts).
+- **comm:** Update `commWheelUrl` in [src/node/index.ts on the `pyodide` branch](https://github.com/microsoft/vscode-data-analysis-for-copilot/blob/pyodide/src/node/index.ts).
+  Follow [that branch's build instructions](https://github.com/microsoft/vscode-data-analysis-for-copilot/blob/pyodide/README.md)
+  to rebuild and commit `resources/pyodide.zip` on `pyodide`. The extension build takes the archive from that branch.
