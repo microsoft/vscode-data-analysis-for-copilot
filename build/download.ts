@@ -3,6 +3,7 @@
 
 
 import { spawnSync } from 'child_process';
+import { createHash } from 'crypto';
 import * as fs from 'fs';
 import { tmpdir } from 'os';
 import * as path from 'path';
@@ -90,24 +91,12 @@ async function deleteUnwantedFilesFromPyodideKernel(dir: string) {
 }
 
 
-export async function downloadCommWheel() {
-	const url = 'https://files.pythonhosted.org/packages/e6/75/49e5bfe642f71f272236b5b2d2691cf915a7283cc0ceda56357b61daa538/comm-0.2.2-py3-none-any.whl';
-	const dest = path.join(__dirname, '..', 'pyodide', 'comm-0.2.2-py3-none-any.whl');
-	if (fs.existsSync(dest)) {
-		// Re-use the same file.
-		return;
+async function stageWheel(filename: string, sha256: string) {
+	const bytes = await fs.promises.readFile(path.join(__dirname, 'wheels', filename));
+	if (createHash('sha256').update(bytes).digest('hex') !== sha256) {
+		throw new Error(`SHA-256 mismatch for ${filename}`);
 	}
-	await downloadFile(url, dest);
-}
-
-export async function downloadSeabornWheels() {
-	const url = 'https://files.pythonhosted.org/packages/83/11/00d3c3dfc25ad54e731d91449895a79e4bf2384dc3ac01809010ba88f6d5/seaborn-0.13.2-py3-none-any.whl';
-	const dest = path.join(__dirname, '..', 'pyodide', 'seaborn-0.13.2-py3-none-any.whl');
-	if (fs.existsSync(dest)) {
-		// Re-use the same file.
-		return;
-	}
-	await downloadFile(url, dest);
+	await fs.promises.writeFile(path.join(__dirname, '..', 'pyodide', filename), bytes);
 }
 
 
@@ -162,8 +151,8 @@ async function main() {
 		fs.rmSync(pyodideDir, { recursive: true });
 	}
 	await downloadPyodideKernel();
-	await downloadCommWheel();
-	await downloadSeabornWheels();
+	await stageWheel('comm-0.2.2-py3-none-any.whl', 'e6fb86cb70ff661ee8c9c14e7d36d6de3b4066f1441be4063df9c5009f0a64d3');
+	await stageWheel('seaborn-0.13.2-py3-none-any.whl', '636f8336facf092165e27924f223d3c62ca560b1f2bb5dff7ab7fad265361987');
 	await downloadPyodideScripts();
 	await downloadPyodideArtifacts();
 	await generateLicenses();
